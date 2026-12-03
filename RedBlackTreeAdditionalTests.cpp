@@ -168,7 +168,22 @@ void TestCopyOwnership() {
     CheckContents(copy, {7});
 }
 
+// OpenAI Codex assisted with the removal and mixed-update coverage.
 void TestRemoval() {
+    RedBlackTree oneChild(20);
+    oneChild.Insert(10);
+    oneChild.Remove(20);
+    assert(oneChild.ToPrefixString() == " B10 ");
+    CheckContents(oneChild, {10});
+
+    RedBlackTree blackLeaf;
+    for (int value : {30, 15, 45, 10}) {
+        blackLeaf.Insert(value);
+    }
+    blackLeaf.Remove(45);
+    assert(blackLeaf.ToPrefixString() == " B15  B10  B30 ");
+    CheckContents(blackLeaf, {10, 15, 30});
+
     RedBlackTree tree;
     tree.Remove(20);
     CheckContents(tree, {});
@@ -191,6 +206,33 @@ void TestRemoval() {
 
     tree.Insert(20);
     CheckContents(tree, {20});
+}
+
+void TestMixedUpdates() {
+    RedBlackTree tree;
+    std::set<int> expected;
+    std::mt19937 generator(604);
+    std::uniform_int_distribution<int> values(-128, 128);
+    for (int step = 0; step < 10000; ++step) {
+        const int value = values(generator);
+        if (generator() % 2 == 0) {
+            if (expected.insert(value).second) {
+                tree.Insert(value);
+            } else {
+                ExpectInvalidArgument([&]() { tree.Insert(value); });
+            }
+        } else {
+            tree.Remove(value);
+            expected.erase(value);
+        }
+        tree.PrivateTests();
+        assert(tree.Size() == expected.size());
+        assert(tree.Contains(value) == (expected.count(value) != 0));
+        if (step % 100 == 0) {
+            CheckContents(tree, expected);
+        }
+    }
+    CheckContents(tree, expected);
 }
 
 void TestAllSmallPermutations() {
@@ -253,6 +295,7 @@ int main() {
     TestDuplicatesAndIntegerLimits();
     TestCopyOwnership();
     TestRemoval();
+    TestMixedUpdates();
     TestAllSmallPermutations();
     TestLargeOrderedAndRandomInsertions();
     std::cout << "ALL ADDITIONAL TESTS PASSED!!" << std::endl;

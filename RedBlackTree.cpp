@@ -19,6 +19,8 @@ RedBlackTree &RedBlackTree::operator=(const RedBlackTree &other) = default;
 RedBlackTree::~RedBlackTree() = default;
 
 void RedBlackTree::Insert(int value) {
+    // One optimized SpeedTest run on this Mac measured 0.2 to 0.3 microseconds
+    // per insertion with about 3.7 million IDs in the tree.
     int parent = -1;
     int current = root;
     while (current != -1) {
@@ -159,6 +161,7 @@ int RedBlackTree::FindNode(int value) const {
 }
 
 void RedBlackTree::Remove(int value) {
+    // The same SpeedTest run measured 1.3 to 9.6 microseconds per removal.
     int node = FindNode(value);
     if (node == -1) {
         return;

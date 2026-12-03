@@ -4,6 +4,7 @@
 #include <random>
 #include "RedBlackTree.h"
 
+// OpenAI Codex assisted with filling the starter suite's missing cases.
 using namespace std;
 
 void TestSimpleConstructor(){
@@ -65,7 +66,7 @@ void TestInsertThirdNode(){
 	rbt = new RedBlackTree(); 
 	rbt->Insert(30);
 	rbt->Insert(15);
-	rbt->Insert(25); // Right Left
+	rbt->Insert(25); // Left Right
 	assert(rbt->ToPrefixString() == " B25  R15  R30 ");
 	delete rbt;
 	
@@ -76,18 +77,28 @@ void TestInsertThirdNode(){
 	assert(rbt->ToPrefixString() == " B30  R15  R45 ");
 	delete rbt;
 	
-	// more tests go here
-	// consider some symmetry!
-	
-	cout << "TESTS MISSING" << endl << endl;
+	RedBlackTree rightLeft(15);
+	rightLeft.Insert(30);
+	rightLeft.Insert(25);
+	assert(rightLeft.ToPrefixString() == " B25  R15  R30 ");
+
+	RedBlackTree rightRight(15);
+	rightRight.Insert(25);
+	rightRight.Insert(30);
+	assert(rightRight.ToPrefixString() == " B25  R15  R30 ");
+
 	cout << "PASSED!" << endl << endl;
 }
 
 void TestInsertFourthNode(){
 	cout << "Testing Insert Fourth Node..." << endl;
 
-	cout << "TESTS MISSING" << endl << endl;
-	
+	RedBlackTree rbt(30);
+	rbt.Insert(15);
+	rbt.Insert(45);
+	rbt.Insert(5);
+	assert(rbt.ToPrefixString() == " B30  B15  R5  B45 ");
+
 	cout << "PASSED!" << endl << endl;
 }
 
@@ -102,9 +113,14 @@ void TestInsertFifthNode(){
 	//cout << "result: "  << rbt->ToPrefixString() << endl;
 	assert(rbt->ToPrefixString() == " B30  B15  R10  R25  B45 ");
 	delete rbt;
-	
-	cout << "TESTS MISSING" << endl << endl;
-	
+
+	RedBlackTree mirrored(30);
+	mirrored.Insert(15);
+	mirrored.Insert(45);
+	mirrored.Insert(50);
+	mirrored.Insert(35);
+	assert(mirrored.ToPrefixString() == " B30  B15  B45  R35  R50 ");
+
 	cout << "PASSED!" << endl << endl;
 }
 
@@ -218,10 +234,11 @@ void TestContains(){
 	rbt->Insert(34);
 	
 	assert(rbt->Contains(34));
+	assert(rbt->Contains(17));
+	assert(!rbt->Contains(10));
+	assert(!rbt->Contains(35));
 	delete rbt;
 
-	
-	cout << "TESTS MISSING" << endl << endl;
 	cout << "PASSED!" << endl << endl;
 }
 
@@ -231,7 +248,15 @@ void TestContains(){
 void TestGetMinimumMaximum(){
 	cout << "Testing Get Minimum and Get Maximum..." << endl;
 
-	cout << "TESTS MISSING" << endl << endl;
+	RedBlackTree rbt(30);
+	assert(rbt.GetMin() == 30);
+	assert(rbt.GetMax() == 30);
+	rbt.Insert(15);
+	rbt.Insert(45);
+	rbt.Insert(10);
+	rbt.Insert(50);
+	assert(rbt.GetMin() == 10);
+	assert(rbt.GetMax() == 50);
 
 	cout << "PASSED!" << endl << endl;
 }

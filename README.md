@@ -1,23 +1,20 @@
-# Assignment 6, Part 1: Red-Black Tree
+# Assignment 6: Red-Black Tree
 
-## Build and run
+## Build
 
-Requires a C++11 compiler and Make.
+Requires `g++` with C++11 support and Make.
 
 ```sh
-make
-make test
-make sanitize
-make ubsan
-make clean
+make all
 ```
 
-`make test` runs both supplied test programs and the additional tests.
-`make sanitize` builds separate programs with AddressSanitizer and
-UndefinedBehaviorSanitizer, then runs all three suites. With Valgrind available,
-you can also run `valgrind --leak-check=full ./rbt-tests-additional` after `make`.
-`make ubsan` runs all suites with only UndefinedBehaviorSanitizer and stops on
-the first diagnostic. All three test targets passed locally.
+`make all` compiles and runs both groups of tests and the speed test. Use
+`make group1` for the supplied Part 1 tests and `make group2` for the additional
+tests, including removal and mixed updates. `make test` runs both test groups.
+
+`make memory` checks all test programs with Valgrind or macOS `leaks`.
+`make speed` runs the 3.7-million-ID simulation and prints five individual
+removal times and five individual insertion times.
 
 ## Interface and behavior
 
@@ -34,8 +31,8 @@ the first diagnostic. All three test targets passed locally.
   traverse the tree. Every node includes its color and surrounding spaces,
   for example `" B20  R10  R30 "` in prefix order.
 - `PrivateTests()` asserts root color, parent links, BST ordering, node count,
-  absence of adjacent red nodes, and equal black heights. Run tests with
-  assertions enabled (the Makefile does this).
+  absence of adjacent red nodes, and equal black heights. These checks require
+  assertions to be enabled.
 
 The implementation stores nodes in a `std::vector<RBTNode>`. The `root`, `left`,
 `right`, and `parent` links are integer indices; `-1` means no node. For example,
@@ -56,13 +53,14 @@ node once. Integer indices limit the tree to
 
 ## Extra checks
 
-The supplied tests remain unchanged. The additional suite covers all four
-three-node rotation cases, four-node recoloring, empty trees, integer limits,
+The additional suite covers all four three-node rotation cases, four-node
+recoloring, empty trees, integer limits,
 duplicate rejection, copy independence and self-assignment, all 5,040 insertion
 orders of seven distinct values, ascending and descending sequences of 4,096
 values, and reproducible random insertions checked against `std::set`. Removal
 tests cover missing values, deleting the root and extrema, draining the tree,
-and reinserting after the tree is empty.
+and reinserting after the tree is empty. The mixed-update test checks 10,000
+insertions and removals against `std::set`.
 
 ## Submission
 
@@ -71,5 +69,4 @@ and submission of the repository link and video on Canvas. Those submission
 steps must be completed separately. For the recording, explain the node links,
 insertion repair cases, recursive traversals, copy ownership, and test results.
 
-The implementation and additional tests were written with OpenAI Codex
-assistance, as acknowledged in the source comments.
+OpenAI Codex assisted with the implementation, tests, and speed test.

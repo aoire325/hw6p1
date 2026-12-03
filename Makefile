@@ -1,14 +1,19 @@
-CXX = c++
-CXXFLAGS = -std=c++11 -g -Wall -Wextra -Wpedantic
-
+CXX = g++
+CXXFLAGS = -std=c++11 -Wall -Wextra -Wpedantic -g
 TESTS = rbt-tests-first-step rbt-tests rbt-tests-additional
-SANITIZED_TESTS = $(addsuffix -sanitized,$(TESTS))
-UBSAN_TESTS = $(addsuffix -ubsan,$(TESTS))
-SANITIZER_FLAGS = -fsanitize=address,undefined -fno-omit-frame-pointer
 
-.PHONY: all test sanitize ubsan clean
+.PHONY: all test group1 group2 speed memory
 
-all: $(TESTS)
+all: test speed
+
+test: group1 group2
+
+group1: rbt-tests-first-step rbt-tests
+	./rbt-tests-first-step
+	./rbt-tests
+
+group2: rbt-tests-additional
+	./rbt-tests-additional
 
 rbt-tests-first-step: RedBlackTreeTestsFirstStep.cpp RedBlackTree.cpp RedBlackTree.h
 	$(CXX) $(CXXFLAGS) RedBlackTreeTestsFirstStep.cpp RedBlackTree.cpp -o $@
@@ -19,35 +24,23 @@ rbt-tests: RedBlackTreeTests.cpp RedBlackTree.cpp RedBlackTree.h
 rbt-tests-additional: RedBlackTreeAdditionalTests.cpp RedBlackTree.cpp RedBlackTree.h
 	$(CXX) $(CXXFLAGS) RedBlackTreeAdditionalTests.cpp RedBlackTree.cpp -o $@
 
-test: all
-	./rbt-tests-first-step
-	./rbt-tests
-	./rbt-tests-additional
+speed: SpeedTest
+	./SpeedTest
 
-rbt-tests-first-step-sanitized: RedBlackTreeTestsFirstStep.cpp RedBlackTree.cpp RedBlackTree.h
-rbt-tests-sanitized: RedBlackTreeTests.cpp RedBlackTree.cpp RedBlackTree.h
-rbt-tests-additional-sanitized: RedBlackTreeAdditionalTests.cpp RedBlackTree.cpp RedBlackTree.h
+SpeedTest: SpeedTest.cpp RedBlackTree.cpp RedBlackTree.h
+	$(CXX) $(CXXFLAGS) -O2 SpeedTest.cpp RedBlackTree.cpp -o $@
 
-$(SANITIZED_TESTS):
-	$(CXX) $(CXXFLAGS) $(SANITIZER_FLAGS) $< RedBlackTree.cpp -o $@
-
-sanitize: $(SANITIZED_TESTS)
-	./rbt-tests-first-step-sanitized
-	./rbt-tests-sanitized
-	./rbt-tests-additional-sanitized
-
-rbt-tests-first-step-ubsan: RedBlackTreeTestsFirstStep.cpp RedBlackTree.cpp RedBlackTree.h
-rbt-tests-ubsan: RedBlackTreeTests.cpp RedBlackTree.cpp RedBlackTree.h
-rbt-tests-additional-ubsan: RedBlackTreeAdditionalTests.cpp RedBlackTree.cpp RedBlackTree.h
-
-$(UBSAN_TESTS):
-	$(CXX) $(CXXFLAGS) -fsanitize=undefined -fno-sanitize-recover=all $< RedBlackTree.cpp -o $@
-
-ubsan: $(UBSAN_TESTS)
-	./rbt-tests-first-step-ubsan
-	./rbt-tests-ubsan
-	./rbt-tests-additional-ubsan
-
-clean:
-	$(RM) $(TESTS) $(SANITIZED_TESTS) $(UBSAN_TESTS)
-	$(RM) -r $(addsuffix .dSYM,$(TESTS) $(SANITIZED_TESTS) $(UBSAN_TESTS))
+memory: $(TESTS)
+	@set -e; \
+	if command -v valgrind >/dev/null 2>&1; then \
+		for test in $(TESTS); do \
+			valgrind --leak-check=full --errors-for-leak-kinds=all --error-exitcode=1 ./$$test; \
+		done; \
+	elif command -v leaks >/dev/null 2>&1; then \
+		for test in $(TESTS); do \
+			leaks --atExit -- ./$$test; \
+		done; \
+	else \
+		printf '%s\n' 'Memory checking requires Valgrind or macOS leaks.' >&2; \
+		exit 1; \
+	fi
