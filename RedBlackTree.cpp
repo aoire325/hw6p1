@@ -140,10 +140,14 @@ void RedBlackTree::FixInsertion(int node) {
 }
 
 bool RedBlackTree::Contains(int value) const {
+    return FindNode(value) != -1;
+}
+
+int RedBlackTree::FindNode(int value) const {
     int node = root;
     while (node != -1) {
         if (value == nodes[node].data) {
-            return true;
+            return node;
         }
         if (value < nodes[node].data) {
             node = nodes[node].left;
@@ -151,7 +155,118 @@ bool RedBlackTree::Contains(int value) const {
             node = nodes[node].right;
         }
     }
-    return false;
+    return -1;
+}
+
+void RedBlackTree::Remove(int value) {
+    int node = FindNode(value);
+    if (node == -1) {
+        return;
+    }
+
+    // With two children, keep the position and remove its in-order successor.
+    if (nodes[node].left != -1 && nodes[node].right != -1) {
+        int successor = nodes[node].right;
+        while (nodes[successor].left != -1) {
+            successor = nodes[successor].left;
+        }
+        nodes[node].data = nodes[successor].data;
+        node = successor;
+    }
+
+    const int child = nodes[node].left != -1 ? nodes[node].left : nodes[node].right;
+    const int parent = nodes[node].parent;
+    ReplaceNode(node, child);
+    if (nodes[node].color == COLOR_BLACK) {
+        FixRemoval(child, parent);
+    }
+
+    // Keep the vector dense by moving just the last node into the vacated slot.
+    const int last = static_cast<int>(nodes.size()) - 1;
+    if (node != last) {
+        nodes[node] = nodes[last];
+        ReplaceNode(last, node);
+        if (nodes[node].left != -1) {
+            nodes[nodes[node].left].parent = node;
+        }
+        if (nodes[node].right != -1) {
+            nodes[nodes[node].right].parent = node;
+        }
+    }
+    nodes.pop_back();
+}
+
+void RedBlackTree::ReplaceNode(int node, int replacement) {
+    const int parent = nodes[node].parent;
+    if (parent == -1) {
+        root = replacement;
+    } else if (node == nodes[parent].left) {
+        nodes[parent].left = replacement;
+    } else {
+        nodes[parent].right = replacement;
+    }
+    if (replacement != -1) {
+        nodes[replacement].parent = parent;
+    }
+}
+
+int RedBlackTree::ColorOf(int node) const {
+    return node == -1 ? COLOR_BLACK : nodes[node].color;
+}
+
+void RedBlackTree::FixRemoval(int node, int parent) {
+    while (node != root && ColorOf(node) == COLOR_BLACK) {
+        const bool isLeft = node == nodes[parent].left;
+        // A subtree missing one black node must have a nonempty sibling.
+        int sibling = isLeft ? nodes[parent].right : nodes[parent].left;
+        if (nodes[sibling].color == COLOR_RED) {
+            nodes[sibling].color = COLOR_BLACK;
+            nodes[parent].color = COLOR_RED;
+            if (isLeft) {
+                RotateLeft(parent);
+            } else {
+                RotateRight(parent);
+            }
+            sibling = isLeft ? nodes[parent].right : nodes[parent].left;
+        }
+
+        const int nearChild = isLeft ? nodes[sibling].left : nodes[sibling].right;
+        int farChild = isLeft ? nodes[sibling].right : nodes[sibling].left;
+        if (ColorOf(nearChild) == COLOR_BLACK && ColorOf(farChild) == COLOR_BLACK) {
+            // Lower the sibling's black height and repair at the parent.
+            nodes[sibling].color = COLOR_RED;
+            node = parent;
+            parent = nodes[node].parent;
+            continue;
+        }
+
+        if (ColorOf(farChild) == COLOR_BLACK) {
+            // Rotate the red near child into the sibling position first.
+            nodes[nearChild].color = COLOR_BLACK;
+            nodes[sibling].color = COLOR_RED;
+            if (isLeft) {
+                RotateRight(sibling);
+            } else {
+                RotateLeft(sibling);
+            }
+            farChild = sibling;
+            sibling = nearChild;
+        }
+
+        nodes[sibling].color = nodes[parent].color;
+        nodes[parent].color = COLOR_BLACK;
+        nodes[farChild].color = COLOR_BLACK;
+        if (isLeft) {
+            RotateLeft(parent);
+        } else {
+            RotateRight(parent);
+        }
+        return;
+    }
+
+    if (node != -1) {
+        nodes[node].color = COLOR_BLACK;
+    }
 }
 
 int RedBlackTree::GetMin() const {

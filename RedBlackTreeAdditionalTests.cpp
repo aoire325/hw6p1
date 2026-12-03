@@ -168,6 +168,31 @@ void TestCopyOwnership() {
     CheckContents(copy, {7});
 }
 
+void TestRemoval() {
+    RedBlackTree tree;
+    tree.Remove(20);
+    CheckContents(tree, {});
+
+    std::set<int> expected = {INT_MIN, 5, 10, 15, 20, 25, 30, 35, INT_MAX};
+    for (int value : {20, 10, 30, 5, 15, 25, 35, INT_MIN, INT_MAX}) {
+        tree.Insert(value);
+    }
+    const RedBlackTree original(tree);
+    tree.Remove(0);
+    assert(tree.ToPrefixString() == original.ToPrefixString());
+
+    for (int value : {20, INT_MIN, 15, 10, INT_MAX, 30, 5, 35, 25}) {
+        tree.Remove(value);
+        expected.erase(value);
+        assert(!tree.Contains(value));
+        CheckContents(tree, expected);
+        assert(original.Contains(value));
+    }
+
+    tree.Insert(20);
+    CheckContents(tree, {20});
+}
+
 void TestAllSmallPermutations() {
     std::vector<int> values = {0, 1, 2, 3, 4, 5, 6};
     do {
@@ -227,6 +252,7 @@ int main() {
     TestRotationsAndRecoloring();
     TestDuplicatesAndIntegerLimits();
     TestCopyOwnership();
+    TestRemoval();
     TestAllSmallPermutations();
     TestLargeOrderedAndRandomInsertions();
     std::cout << "ALL ADDITIONAL TESTS PASSED!!" << std::endl;

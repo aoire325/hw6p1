@@ -27,6 +27,7 @@ public:
     ~RedBlackTree();
 
     void Insert(int value);
+    void Remove(int value);
     bool Contains(int value) const;
     int GetMin() const;
     int GetMax() const;
@@ -43,9 +44,13 @@ private:
     std::vector<RBTNode> nodes;
     int root = -1;
 
+    int FindNode(int value) const;
     void RotateLeft(int node);
     void RotateRight(int node);
     void FixInsertion(int node);
+    void ReplaceNode(int node, int replacement);
+    int ColorOf(int node) const;
+    void FixRemoval(int node, int parent);
     std::string NodeString(int node) const;
     std::string ToInfixString(int node) const;
     std::string ToPrefixString(int node) const;
