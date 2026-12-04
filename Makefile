@@ -4,7 +4,14 @@ TESTS = rbt-tests-first-step rbt-tests rbt-tests-additional
 
 .PHONY: all test group1 group2 speed memory
 
-all: test speed
+all: $(TESTS) SpeedTest
+
+# Rebuild when all is requested explicitly or selected by default.
+ifneq ($(filter all,$(or $(MAKECMDGOALS),all)),)
+$(TESTS) SpeedTest: FORCE
+.PHONY: FORCE
+FORCE:
+endif
 
 test: group1 group2
 

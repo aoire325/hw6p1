@@ -8,9 +8,9 @@ Requires `g++` with C++11 support and Make.
 make all
 ```
 
-`make all` compiles and runs both groups of tests and the speed test. Use
-`make group1` for the supplied Part 1 tests and `make group2` for the additional
-tests, including removal and mixed updates. `make test` runs both test groups.
+`make` and `make all` rebuild the test executables and `SpeedTest` every time.
+Run both test groups with `make test`, or run them individually with
+`make group1` and `make group2`.
 
 `make memory` checks all test programs with Valgrind or macOS `leaks`.
 `make speed` runs the 3.7-million-ID simulation and prints five individual
